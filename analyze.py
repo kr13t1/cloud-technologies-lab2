@@ -73,3 +73,56 @@ for j,alg in enumerate(names):
         ax.text(bar.get_x()+bar.get_width()/2,bar.get_height(),label,ha='center',va='bottom',fontsize=9)
 ax.set_xticks([0,1],['Динамическая','Массовый отказ']); ax.set_ylabel('секунды после отказа'); ax.set_title('Восстановление: два последовательных окна ≥ 99%'); ax.legend(); ax.set_ylim(0,ax.get_ylim()[1]*1.15); fig.tight_layout(); fig.savefig(P/'recovery_summary.png'); plt.close(fig)
 print(summary.round(3).to_string(index=False)); print(rec.to_string(index=False)); print('All plots generated')
+
+# Compact figures for the report.
+compact_metrics = [
+    ('hops_mean', 'Хопы'),
+    ('latency_mean', 'Задержка, мс'),
+    ('messages_mean', 'Сообщения'),
+    ('state_size', 'Записей на узел'),
+    ('success_pct', 'Успешность, %'),
+    ('maintenance_rate', 'Служебных / (узел·с)')
+]
+plt.rcParams['figure.dpi'] = 180
+fig, axs = plt.subplots(3, 2, figsize=(8, 8.5))
+x = np.arange(3)
+for ax, (key, title) in zip(axs.flat, compact_metrics):
+    for j, alg in enumerate(names):
+        z = summary[summary.algorithm == alg].set_index('scenario').loc[scenarios, key]
+        ax.bar(x + (j - .5) * .34, z, .34, color=colors[j], label=alg)
+    ax.set_title(title)
+    ax.set_xticks(x, labels, fontsize=8)
+    ax.grid(axis='y', alpha=.2)
+    if key == 'messages_mean':
+        ax.set_yscale('log')
+        ax.set_ylim(1, 10000)
+handles, legend_labels = axs[0, 0].get_legend_handles_labels()
+fig.legend(handles, legend_labels, loc='upper center', ncol=2)
+fig.tight_layout(rect=(0, 0, 1, .95))
+fig.savefig(P / 'compact_summary.png')
+plt.close(fig)
+
+for part in range(2):
+    fig, axs = plt.subplots(3, 3, figsize=(10, 6.6), sharex=True)
+    for i, (key, title) in enumerate(compact_metrics[part * 3:part * 3 + 3]):
+        for j, (scenario, label) in enumerate(zip(scenarios, labels)):
+            ax = axs[i, j]
+            for k, alg in enumerate(names):
+                z = win[(win.scenario == scenario) & (win.algorithm == alg)]
+                ax.plot((z.time + W / 2) / 60, z[key], color=colors[k], label=alg, lw=1)
+            if scenario == 'mass_failure':
+                ax.axvspan(C['mass_start_s'] / 60, C['mass_end_s'] / 60, color='gray', alpha=.15)
+            if i == 0:
+                ax.set_title(label)
+            if j == 0:
+                ax.set_ylabel(title, fontsize=9)
+            if i == 2:
+                ax.set_xlabel('Время, мин')
+            if key == 'messages_mean':
+                ax.set_yscale('log')
+            ax.grid(alpha=.2)
+    handles, legend_labels = axs[0, 0].get_legend_handles_labels()
+    fig.legend(handles, legend_labels, loc='upper center', ncol=2)
+    fig.tight_layout(rect=(0, 0, 1, .94))
+    fig.savefig(P / f'compact_time{part + 1}.png')
+    plt.close(fig)
