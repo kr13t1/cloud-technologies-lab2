@@ -1,0 +1,1 @@
+{"nodes":1100,"degree":8,"failure_rate":0.08,"requests":16600,"seed":42,"duration_s":1800,"churn_s":30,"maintenance_s":60,"maintenance_offset_s":15,"mass_start_s":900,"mass_end_s":1200,"link_ms":10,"timeout_ms":1000,"retry_ms":100,"max_hops":10,"id_length":8,"backups":2,"window_s":30,"recovery_threshold":0.99}

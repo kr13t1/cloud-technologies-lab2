@@ -1,0 +1,5 @@
+scenario,algorithm,shock_s,threshold_pct,confirmed_s,recovery_s,censored_at_s
+dynamic,Ping-pong,0,99.0,,,1800.0
+dynamic,Tapestry,0,99.0,,,1800.0
+mass_failure,Ping-pong,900,99.0,1290.0,390.0,
+mass_failure,Tapestry,900,99.0,1290.0,390.0,
